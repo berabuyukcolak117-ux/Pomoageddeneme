@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PomoAgent - Ultra Premium Pomodoro & Focus Assistant</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f1',
+              100: '#ffe1e1',
+              200: '#ffc7c7',
+              300: '#ffa0a0',
+              400: '#ff6b6b',
+              500: '#ff3b30', /* Apple Red */
+              600: '#e0241b',
+              700: '#bc1a12',
+              800: '#9b1913',
+              900: '#811a15',
+            },
+            darkbg: '#090a0f',
+            cardbg: 'rgba(17, 18, 28, 0.75)',
+            glassborder: 'rgba(255, 255, 255, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Premium Akıcı Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Glassmorphism Genel Sınıfı */
+    .glass-premium {
+      background: rgba(15, 17, 28, 0.7);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 60, 60, 0.5);
+      box-shadow: 0 0 15px rgba(255, 60, 60, 0.15);
+      outline: none;
+    }
+
+    /* 60 FPS Mikro Etkileşimler */
+    .btn-bounce {
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s;
+    }
+    .btn-bounce:active {
+      transform: scale(0.94);
+    }
+
+    /* Animasyonlu Radial İlerleme Çemberi */
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.35s;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Ultra Responsive Media Query Sistemi */
+    @media (max-width: 360px) {
+      .timer-text { font-size: 3.5rem !important; }
+      .app-container { padding: 0.5rem !important; }
+    }
+    @media (min-width: 1920px) {
+      html { font-size: 18px; }
+      .max-w-app { max-w-7xl !important; }
+    }
+    @media (min-width: 2560px) {
+      html { font-size: 22px; }
+      .max-w-app { max-w-[1600px] !important; }
+    }
+
+    /* Animasyonlu Neon Glow */
+    .glow-orange {
+      box-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+    }
+    .glow-green {
+      box-shadow: 0 0 30px rgba(74, 222, 128, 0.3);
+    }
+    .glow-blue {
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Splash Screen Küçülme */
+    .fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-darkbg text-slate-100 font-sans min-h-screen overflow-x-hidden relative flex flex-col justify-between">
+
+  <!-- Arka Plan Premium Gradient Yapısı -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div id="dynamicGlow1" class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-brand-500/10 blur-[120px] transition-all duration-1000"></div>
+    <div id="dynamicGlow2" class="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] rounded-full bg-violet-600/10 blur-[120px] transition-all duration-1000"></div>
+  </div>
+
+  <!-- SPLASH SCREEN (Ultra Hızlı / Akıcı Geçiş) -->
+  <div id="splashScreen" class="fixed inset-0 z-50 bg-[#07080c] flex flex-col items-center justify-center">
+    <div class="flex flex-col items-center text-center px-4 animate-pulse">
+      <div class="w-20 h-20 bg-gradient-to-tr from-brand-500 to-rose-400 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/30 mb-6">
+        <i class="fa-solid fa-user-secret text-4xl text-white"></i>
+      </div>
+      <h1 class="text-4xl font-extrabold tracking-tight text-white mb-2">Pomo<span class="text-brand-400">Agent</span></h1>
+      <p class="text-slate-400 text-sm tracking-widest uppercase">Zamanı Yönetenlerin Gizli Silahı</p>
+      <div class="mt-8 flex space-x-1.5 justify-center">
+        <span class="w-2.5 h-2.5 bg-brand-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></span>
+        <span class="w-2.5 h-2.5 bg-brand-400 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+        <span class="w-2.5 h-2.5 bg-brand-300 rounded-full animate-bounce" style="animation-delay: 0.5s"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM / TOAST MESAJ SİSTEMİ (Custom Alert) -->
+  <div id="toastBox" class="fixed top-6 right-6 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+  <!-- DIALOG / POPUP MODALLARI -->
+  <!-- 1. Reset Onay Modali -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-premium p-6 rounded-2xl max-w-sm w-full text-center">
+      <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+      </div>
+      <h3 class="text-lg font-bold mb-2 text-white">İlerlemeyi Sıfırla?</h3>
+      <p class="text-slate-400 text-sm mb-6">Mevcut odak seansınız tamamen sıfırlanacak. Pomodoro felsefesine göre kesintiler tavsiye edilmez!</p>
+      <div class="flex gap-3">
+        <button onclick="closeModal('resetConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-sm transition text-slate-300">İptal</button>
+        <button id="btnConfirmReset" class="flex-1 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 font-semibold text-sm transition text-white">Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Özel Süre Ayarı Modali -->
+  <div id="customTimerModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="glass-premium p-6 rounded-2xl max-w-md w-full">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-sliders mr-2 text-brand-400"></i>Oturum Ayarlarını Özelleştir</h3>
+        <button onclick="closeModal('customTimerModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 tracking-wider mb-2">Çalışma Süresi (Dakika)</label>
+          <input type="number" id="inputWork" class="w-full glass-input px-4 py-3 rounded-xl font-mono text-lg" value="25" min="1" max="180">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 tracking-wider mb-2">Kısa Mola Süresi (Dakika)</label>
+          <input type="number" id="inputShort" class="w-full glass-input px-4 py-3 rounded-xl font-mono text-lg" value="5" min="1" max="60">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 tracking-wider mb-2">Uzun Mola Süresi (Dakika)</label>
+          <input type="number" id="inputLong" class="w-full glass-input px-4 py-3 rounded-xl font-mono text-lg" value="15" min="1" max="60">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 tracking-wider mb-2">Uzun Mola Sıklığı (Seans Sayısı)</label>
+          <input type="number" id="inputRounds" class="w-full glass-input px-4 py-3 rounded-xl font-mono text-lg" value="4" min="1" max="12">
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button onclick="closeModal('customTimerModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-sm transition">Vazgeç</button>
+        <button onclick="saveCustomTimes()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-brand-500 to-rose-500 hover:from-brand-600 hover:to-rose-600 font-semibold text-sm transition text-white shadow-lg shadow-brand-500/20">Uygula ve Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION EKRANI (Giriş/Kayıt) -->
+  <div id="authScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-premium rounded-3xl p-8 relative overflow-hidden">
+      <!-- Giriş/Kayıt Seçici Tablar -->
+      <div class="flex justify-center space-x-2 bg-slate-900/60 p-1.5 rounded-xl mb-8">
+        <button id="tabLoginBtn" onclick="toggleAuthTab('login')" class="flex-1 py-2 rounded-lg font-semibold text-sm transition-all text-white bg-slate-800">Giriş Yap</button>
+        <button id="tabRegisterBtn" onclick="toggleAuthTab('register')" class="flex-1 py-2 rounded-lg font-semibold text-sm transition-all text-slate-400 hover:text-white">Kaydol</button>
+      </div>
+
+      <!-- Giriş Formu -->
+      <form id="loginForm" onsubmit="handleAuthSubmit(event, 'login')" class="space-y-5">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-white mb-1">PomoAgent'a Hoş Geldiniz</h2>
+          <p class="text-xs text-slate-400">Gelişmiş odak analitiğini takip etmek için oturum açın.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">E-POSTA ADRESİ</label>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-envelope"></i></span>
+            <input type="email" id="loginEmail" required class="w-full glass-input pl-11 pr-4 py-3 rounded-xl text-sm" placeholder="ornek@pomoagent.com" value="demo@pomoagent.com">
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">ŞİFRE</label>
+            <a href="#" onclick="forgotPassword()" class="text-xs text-brand-400 hover:underline">Şifremi Unuttum?</a>
+          </div>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" id="loginPassword" required class="w-full glass-input pl-11 pr-4 py-3 rounded-xl text-sm" placeholder="••••••••" value="demo123">
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="flex items-center space-x-2 cursor-pointer text-xs text-slate-300">
+            <input type="checkbox" id="rememberMe" checked class="rounded border-slate-700 bg-slate-900 text-brand-500 focus:ring-brand-500">
+            <span>Beni Hatırla</span>
+          </label>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-500 to-rose-500 hover:from-brand-600 hover:to-rose-600 font-bold text-sm tracking-wide text-white transition shadow-lg shadow-brand-500/15 btn-bounce">
+          OTURUM AÇ
+        </button>
+      </form>
+
+      <!-- Kayıt Formu (Varsayılan olarak gizli) -->
+      <form id="registerForm" onsubmit="handleAuthSubmit(event, 'register')" class="space-y-5 hidden">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-bold text-white mb-1">Hesap Oluştur</h2>
+          <p class="text-xs text-slate-400">Yeni bir odak dünyasının kapılarını aralayın.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">AD SOYAD</label>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-user"></i></span>
+            <input type="text" id="registerName" required class="w-full glass-input pl-11 pr-4 py-3 rounded-xl text-sm" placeholder="Can Demir">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">E-POSTA ADRESİ</label>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-envelope"></i></span>
+            <input type="email" id="registerEmail" required class="w-full glass-input pl-11 pr-4 py-3 rounded-xl text-sm" placeholder="ornek@pomoagent.com">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">ŞİFRE</label>
+          <div class="relative">
+            <span class="absolute left-4 top-3.5 text-slate-500"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" id="registerPassword" required class="w-full glass-input pl-11 pr-4 py-3 rounded-xl text-sm" placeholder="••••••••">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 font-bold text-sm tracking-wide text-white transition shadow-lg shadow-violet-600/15 btn-bounce">
+          KAYDI TAMAMLA
+        </button>
+      </form>
+
+      <!-- Üçüncü Parti Giriş / Demo Girişi -->
+      <div class="mt-6 flex flex-col gap-3">
+        <div class="relative flex py-2 items-center">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="flex-shrink mx-4 text-xs text-slate-500 uppercase tracking-widest font-semibold">VEYA</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+        <button onclick="handleGoogleSignIn()" class="w-full py-3 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 font-semibold text-sm transition flex items-center justify-center space-x-3 btn-bounce">
+          <i class="fa-brands fa-google text-rose-500"></i>
+          <span>Google ile Giriş Yap</span>
+        </button>
+        <button onclick="quickDemoLogin()" class="w-full py-3 rounded-xl bg-brand-500/10 border border-brand-500/20 hover:bg-brand-500/20 text-brand-400 font-semibold text-sm transition flex items-center justify-center space-x-2 btn-bounce">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Hızlı Deneme / Demo ile Keşfet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA KULLANICI ARAYÜZÜ (Giriş yapıldıktan sonra gösterilir) -->
+  <div id="mainAppLayout" class="hidden flex-grow flex flex-col justify-between w-full max-w-app mx-auto px-4 sm:px-6 py-6 md:py-8">
+    
+    <!-- TOP NAVBAR -->
+    <header class="flex justify-between items-center mb-8 glass-premium px-6 py-4 rounded-2xl w-full">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-tr from-brand-500 to-rose-400 rounded-xl flex items-center justify-center shadow-md shadow-brand-500/20">
+          <i class="fa-solid fa-user-secret text-xl text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-slate-400">Hoş geldin,</span>
+            <span id="navUserName" class="text-xs text-brand-400 font-bold">Kullanıcı</span>
+          </div>
+          <h1 class="text-lg font-extrabold text-white tracking-tight">Pomo<span class="text-brand-400">Agent</span></h1>
+        </div>
+      </div>
+
+      <!-- Sağ Kontroller -->
+      <div class="flex items-center space-x-3">
+        <!-- Günlük Hedef Göstergesi -->
+        <div class="hidden md:flex items-center bg-slate-900/60 border border-slate-800 px-3.5 py-1.5 rounded-xl space-x-2">
+          <i class="fa-solid fa-bullseye text-brand-400"></i>
+          <span class="text-xs font-semibold text-slate-300">Hedef:</span>
+          <span id="targetStatusText" class="text-xs font-mono font-bold text-white">0/4</span>
+        </div>
+        
+        <!-- Puan -->
+        <div class="flex items-center bg-yellow-500/10 border border-yellow-500/20 px-3.5 py-1.5 rounded-xl space-x-1.5">
+          <i class="fa-solid fa-crown text-yellow-500 text-xs"></i>
+          <span id="userPointsText" class="text-xs font-mono font-bold text-yellow-400">120 Puan</span>
+        </div>
+
+        <!-- Profil Butonu / Menü -->
+        <button onclick="switchTab('tabProfile')" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition">
+          <img id="headerAvatar" class="w-8 h-8 rounded-lg object-cover hidden" src="" alt="Avatar">
+          <i id="headerAvatarPlaceholder" class="fa-solid fa-user text-sm"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- MOTİVASYON SÖZÜ BARBARI -->
+    <div class="mb-6 bg-gradient-to-r from-brand-500/5 via-violet-500/5 to-transparent border-l-4 border-brand-500 p-4 rounded-r-xl">
+      <div class="flex items-center space-x-3">
+        <span class="text-lg">💡</span>
+        <p id="motivationalQuote" class="text-sm text-slate-300 font-medium italic">"Odaklanma, diğer her şeye hayır diyebilme yeteneğidir."</p>
+      </div>
+    </div>
+
+    <!-- ANA İÇERİK - SEKME YAPISI -->
+    <main class="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+      
+      <!-- SOL PANEL (Lg Ekranlarda 8 Kolon Kaplar) -->
+      <div class="lg:col-span-8 flex flex-col gap-6">
+
+        <!-- SEKME 1: ODALANMA / POMODORO MERKEZİ -->
+        <div id="sectionFocus" class="tab-content flex flex-col gap-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- TIMER KARTI -->
+            <div id="timerCard" class="glass-premium p-8 rounded-3xl flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-500 glow-orange">
+              
+              <!-- Arka plan çemberleri -->
+              <div class="absolute -top-12 -left-12 w-32 h-32 bg-brand-500/5 rounded-full blur-2xl"></div>
+              
+              <!-- Seans Durumu -->
+              <div class="z-10 mb-4 px-4 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 text-xs font-semibold tracking-wider uppercase text-brand-400 flex items-center gap-1.5" id="timerStatusLabel">
+                <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
+                <span>Odaklanma Zamanı</span>
+              </div>
+
+              <!-- Dairesel Süre İlerleyici -->
+              <div class="relative w-60 h-60 my-6 flex items-center justify-center z-10">
+                <svg class="absolute top-0 left-0 w-full h-full" viewBox="0 0 220 220">
+                  <!-- Arka Plan Grisi -->
+                  <circle cx="110" cy="110" r="95" stroke="rgba(255,255,255,0.03)" stroke-width="8" fill="transparent"/>
+                  <!-- Ön Plan İlerleyici -->
+                  <circle id="timerProgressCircle" class="progress-ring__circle" cx="110" cy="110" r="95" stroke="url(#timerGradient)" stroke-width="10" stroke-linecap="round" fill="transparent" stroke-dasharray="596.9" stroke-dashoffset="0"/>
+                  
+                  <defs>
+                    <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ff3b30"/>
+                      <stop offset="100%" stop-color="#ff6b6b"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                
+                <!-- Dijital Saat Ekranı -->
+                <div class="flex flex-col items-center">
+                  <div id="countdownText" class="text-5xl md:text-6xl font-extrabold font-mono tracking-tighter text-white select-none timer-text">25:00</div>
+                  <div id="roundIndicator" class="text-xs text-slate-400 font-semibold tracking-widest mt-2">RAUND 1/4</div>
+                </div>
+              </div>
+
+              <!-- TIMER KONTROLLERİ (Atlama / Skip yok!) -->
+              <div class="flex items-center justify-center gap-4 w-full z-10 mt-2">
+                <!-- RESET -->
+                <button onclick="requestReset()" class="w-12 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-red-400 transition-all border border-slate-800 flex items-center justify-center btn-bounce" title="Sıfırla">
+                  <i class="fa-solid fa-arrow-rotate-left"></i>
+                </button>
+                
+                <!-- BAŞLAT / DURDUR -->
+                <button id="btnPlayPause" onclick="toggleTimer()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-500 to-rose-500 text-white font-bold tracking-wide shadow-lg shadow-brand-500/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 w-44">
+                  <i id="btnPlayPauseIcon" class="fa-solid fa-play"></i>
+                  <span id="btnPlayPauseText">BAŞLAT</span>
+                </button>
+
+                <!-- AYARLAR POPUP AÇ -->
+                <button onclick="openModal('customTimerModal')" class="w-12 h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-all border border-slate-800 flex items-center justify-center btn-bounce" title="Süreleri Ayarla">
+                  <i class="fa-solid fa-sliders"></i>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- MODLAR PANELİ -->
+            <div class="glass-premium p-6 rounded-3xl flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4"><i class="fa-solid fa-cube text-brand-400 mr-2"></i>Aktif Odak Modu</h3>
+                <div class="grid grid-cols-2 gap-2.5" id="modesGrid">
+                  <!-- Dinamik Modlar buraya JS ile dolacak -->
+                </div>
+              </div>
+              <div class="mt-6 pt-6 border-t border-slate-800/80">
+                <div class="flex justify-between items-center bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/60">
+                  <div>
+                    <h4 class="text-xs font-bold text-white uppercase tracking-wider">Derin Odaklanma</h4>
+                    <p class="text-[10px] text-slate-400">Mola atlanamaz, süre değiştirilemez.</p>
+                  </div>
+                  <div class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="deepFocusToggle" class="sr-only peer" onchange="toggleDeepFocusMode()">
+                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ODAK SESLERİ PANELİ (Mixer) -->
+          <div class="glass-premium p-6 rounded-3xl">
+            <div class="flex justify-between items-center mb-6">
+              <div>
+                <h3 class="text-md font-bold text-white"><i class="fa-solid fa-sliders mr-2 text-brand-400"></i>Odak Sesleri Mikseri</h3>
+                <p class="text-xs text-slate-400">Arka plan ambiyanslarını dilediğiniz gibi karıştırıp kendi mükemmel odaklanma müziğinizi yaratın.</p>
+              </div>
+              <button onclick="muteAllAmbient()" class="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-lg transition" id="ambientMuteBtn">
+                <i class="fa-solid fa-volume-xmark mr-1"></i>Hepsini Sustur
+              </button>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" id="ambientMixerGrid">
+              <!-- JS ile doldurulacak -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SEKME 2: ANALİTİK / İSTATİSTİKLER -->
+        <div id="sectionStats" class="tab-content flex flex-col gap-6 hidden">
+          
+          <!-- Özet Kartları -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-premium p-4 rounded-2xl text-center">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Toplam Süre</span>
+              <div class="text-2xl font-bold text-white mt-1 font-mono" id="statsTotalHours">0s</div>
+            </div>
+            <div class="glass-premium p-4 rounded-2xl text-center">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Tamamlanan</span>
+              <div class="text-2xl font-bold text-white mt-1 font-mono" id="statsCompletedPomodoros">0</div>
+            </div>
+            <div class="glass-premium p-4 rounded-2xl text-center">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Günün Serisi</span>
+              <div class="text-2xl font-bold text-emerald-400 mt-1 font-mono" id="statsStreak">0 Gün</div>
+            </div>
+            <div class="glass-premium p-4 rounded-2xl text-center">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Başarı Oranı</span>
+              <div class="text-2xl font-bold text-brand-400 mt-1 font-mono" id="statsSuccessRate">100%</div>
+            </div>
+          </div>
+
+          <!-- Haftalık Süre Grafiği (Premium SVG) -->
+          <div class="glass-premium p-6 rounded-3xl">
+            <h3 class="text-md font-bold text-white mb-6"><i class="fa-solid fa-chart-simple mr-2 text-brand-400"></i>Haftalık Odaklanma Dağılımı</h3>
+            <div class="h-64 flex items-end justify-between gap-2.5 pt-6 relative" id="chartBarsContainer">
+              <!-- SVG Çizgileri & Grafiği JS Dynamic Render Edecek -->
+            </div>
+            <div class="flex justify-between text-xs text-slate-400 font-semibold mt-4 px-2">
+              <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SEKME 3: TAKVİM VE ROZETLER -->
+        <div id="sectionCalendar" class="tab-content flex flex-col gap-6 hidden">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            
+            <!-- TAKVİM GÖRÜNÜMÜ -->
+            <div class="glass-premium p-6 rounded-3xl md:col-span-7">
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="text-md font-bold text-white"><i class="fa-solid fa-calendar-days mr-2 text-brand-400"></i>Odak Takvimi</h3>
+                <span class="text-xs font-semibold px-3 py-1 bg-slate-900 rounded-lg text-slate-400" id="calendarMonthYear">Temmuz 2026</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-500 mb-3">
+                <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 text-center" id="calendarDaysGrid">
+                <!-- JS Takvim günlerini buraya basacak -->
+              </div>
+            </div>
+
+            <!-- ROZETLER / BAŞARIMLAR -->
+            <div class="glass-premium p-6 rounded-3xl md:col-span-5">
+              <h3 class="text-md font-bold text-white mb-4"><i class="fa-solid fa-award mr-2 text-yellow-500 animate-bounce"></i>Kazanılan Başarılar</h3>
+              <p class="text-xs text-slate-400 mb-4">Her odaklanma seansı ve ulaştığınız eşik size yeni bir rütbe kazandırır.</p>
+              
+              <div class="space-y-3 max-h-[300px] overflow-y-auto pr-1" id="achievementsList">
+                <!-- JS Dinamik Başarılar -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SEKME 4: AYARLAR -->
+        <div id="sectionSettings" class="tab-content flex flex-col gap-6 hidden">
+          <div class="glass-premium p-6 rounded-3xl">
+            <h3 class="text-md font-bold text-white mb-6"><i class="fa-solid fa-gears mr-2 text-brand-400"></i>Sistem Özelleştirme</h3>
+            
+            <div class="space-y-6">
+              
+              <!-- Tema Seçimi -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-800">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Genel Görünüm</h4>
+                  <p class="text-xs text-slate-400">Göz sağlığınız ve enerji tasarrufu için arayüz stilini belirleyin.</p>
+                </div>
+                <div class="flex bg-slate-900 p-1 rounded-xl">
+                  <button onclick="setTheme('dark')" class="theme-btn px-4 py-2 rounded-lg text-xs font-bold text-white bg-brand-500 transition-all">Dark</button>
+                  <button onclick="setTheme('light')" class="theme-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-400 transition-all">Light</button>
+                </div>
+              </div>
+
+              <!-- Accent Color -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-800">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Vurgu Rengi (Accent)</h4>
+                  <p class="text-xs text-slate-400">Uygulamanın genel ana rengini değiştirin.</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="changeAccent('#ff3b30', 'red')" class="w-6 h-6 rounded-full bg-[#ff3b30] border-2 border-white/50"></button>
+                  <button onclick="changeAccent('#10b981', 'green')" class="w-6 h-6 rounded-full bg-[#10b981] border-2 border-transparent"></button>
+                  <button onclick="changeAccent('#3b82f6', 'blue')" class="w-6 h-6 rounded-full bg-[#3b82f6] border-2 border-transparent"></button>
+                  <button onclick="changeAccent('#a855f7', 'purple')" class="w-6 h-6 rounded-full bg-[#a855f7] border-2 border-transparent"></button>
+                </div>
+              </div>
+
+              <!-- Bildirim Yönetimi -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-slate-800">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Tarayıcı Bildirimleri</h4>
+                  <p class="text-xs text-slate-400">Süre bittiğinde veya mola başladığında anlık push mesajları gönderilsin.</p>
+                </div>
+                <button onclick="requestNotificationPermission()" id="btnNotificationAllow" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">
+                  İzin Ver / Aktifleştir
+                </button>
+              </div>
+
+              <!-- Ses ve Titreşim -->
+              <div class="flex justify-between items-center py-4 border-b border-slate-800">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Titreşim Desteği</h4>
+                  <p class="text-xs text-slate-400">Süre sonlarında mobil cihazı hafifçe titret.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="settingVibration" checked class="sr-only peer">
+                  <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
+                </label>
+              </div>
+
+              <!-- Veri Temizleme / Reset -->
+              <div class="flex justify-between items-center py-4 text-rose-400">
+                <div>
+                  <h4 class="text-sm font-semibold text-white">Kullanıcı Verilerini Sıfırla</h4>
+                  <p class="text-xs text-slate-400">Tüm kazanılan puanlar, istatistikler ve yerel profil sıfırlanır.</p>
+                </div>
+                <button onclick="dangerResetAllData()" class="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 font-semibold text-xs transition">
+                  Tüm Verileri Sil
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME 5: PROFİL -->
+        <div id="sectionProfile" class="tab-content flex flex-col gap-6 hidden">
+          <div class="glass-premium p-6 rounded-3xl">
+            <h3 class="text-md font-bold text-white mb-6"><i class="fa-solid fa-user-gear mr-2 text-brand-400"></i>Profil Bilgileri</h3>
+            
+            <div class="flex flex-col md:flex-row gap-6 items-center mb-6">
+              <!-- Profil Resmi Alanı -->
+              <div class="relative group">
+                <div class="w-24 h-24 rounded-2xl bg-slate-800 border-2 border-brand-500 flex items-center justify-center overflow-hidden" id="profileImageFrame">
+                  <img id="profileAvatarImg" src="" class="w-full h-full object-cover hidden" alt="Profil">
+                  <i id="profilePlaceholderIcon" class="fa-solid fa-user text-3xl text-slate-400"></i>
+                </div>
+                <label class="absolute -bottom-2 -right-2 bg-brand-500 hover:bg-brand-600 text-white w-8 h-8 rounded-full flex items-center justify-center cursor-pointer shadow-md transition">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                  <input type="file" id="avatarInput" accept="image/*" class="hidden" onchange="uploadProfileImage(event)">
+                </label>
+              </div>
+
+              <!-- İsim Düzenleme -->
+              <div class="flex-grow space-y-4 w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">GÖSTERİLECEK AD</label>
+                    <input type="text" id="profileDisplayName" class="w-full glass-input px-4 py-3 rounded-xl text-sm" value="Can Demir">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">E-POSTA ADRESİ (Salt Okunur)</label>
+                    <input type="email" id="profileDisplayEmail" readonly class="w-full glass-input px-4 py-3 rounded-xl text-sm opacity-55 cursor-not-allowed" value="ornek@pomoagent.com">
+                  </div>
+                </div>
+                <button onclick="updateProfileName()" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 font-bold text-xs text-white transition shadow-lg shadow-brand-500/20 btn-bounce">
+                  Bilgileri Güncelle
+                </button>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-800 pt-6">
+              <h4 class="text-sm font-bold text-white mb-4">Gelişim Seviyeniz</h4>
+              <div class="bg-slate-900 p-4 rounded-2xl">
+                <div class="flex justify-between text-xs font-bold text-slate-400 mb-2">
+                  <span>Seviye 1: Çırak Agent</span>
+                  <span id="levelProgressPercentage">20% Tamamlandı</span>
+                </div>
+                <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+                  <div id="levelProgressBar" class="bg-gradient-to-r from-brand-500 to-rose-400 h-full rounded-full transition-all duration-500" style="width: 20%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SAĞ PANEL (Lg Ekranlarda 4 Kolon Kaplar) -->
+      <aside class="lg:col-span-4 flex flex-col gap-6">
+        
+        <!-- YEREL ODAKLANMA AJANI (Lider Tablosu / Seriler) -->
+        <div class="glass-premium p-6 rounded-3xl">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4"><i class="fa-solid fa-fire text-orange-500 mr-2 animate-pulse"></i>Günün Odak Liderleri</h3>
+          <p class="text-[11px] text-slate-400 mb-4">Global PomoAgent topluluğunda bugün en çok odaklanan liderler.</p>
+          
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/40">
+              <div class="flex items-center space-x-3">
+                <span class="text-xs font-bold text-yellow-400">#1</span>
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold">🎯</div>
+                <div>
+                  <h4 class="text-xs font-semibold text-white">Yazılımcı Berk</h4>
+                  <p class="text-[10px] text-slate-400">8 Pomodoro</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-brand-400">200 dk</span>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/40">
+              <div class="flex items-center space-x-3">
+                <span class="text-xs font-bold text-slate-300">#2</span>
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold">☕</div>
+                <div>
+                  <h4 class="text-xs font-semibold text-white">Eda S.</h4>
+                  <p class="text-[10px] text-slate-400">6 Pomodoro</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-brand-400">150 dk</span>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/40">
+              <div class="flex items-center space-x-3">
+                <span class="text-xs font-bold text-amber-600">#3</span>
+                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-bold">⚡</div>
+                <div>
+                  <h4 class="text-xs font-semibold text-white">Siz</h4>
+                  <p class="text-[10px] text-slate-400" id="asideUserCompletedRounds">0 Pomodoro</p>
+                </div>
+              </div>
+              <span id="asideUserCompletedMinutes" class="text-xs font-bold text-brand-400">0 dk</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOTİVASYON VE ÖĞRENME ALANI -->
+        <div class="glass-premium p-6 rounded-3xl bg-gradient-to-br from-indigo-900/20 via-violet-900/20 to-transparent">
+          <h3 class="text-xs font-bold text-white uppercase tracking-wider mb-2">🔥 Pomodoro Kuralı</h3>
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">Pomodoro tekniği, 25 dakika odaklanmış çalışma ve ardından 5 dakika mola verme felsefesine dayanır. 4. raundun sonunda daha uzun bir mola (15-20 dk) verilir.</p>
+          <a href="https://pomodorotechnique.com/" target="_blank" class="text-xs font-bold text-brand-400 hover:underline">Daha fazla bilgi <i class="fa-solid fa-arrow-right ml-1"></i></a>
+        </div>
+
+        <!-- ÇIKIŞ YAP BUTONU -->
+        <button onclick="handleLogout()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-red-500/10 border border-slate-800 text-slate-400 hover:text-red-400 font-semibold text-sm transition flex items-center justify-center space-x-2 btn-bounce">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Oturumu Kapat</span>
+        </button>
+
+      </aside>
+
+    </main>
+
+    <!-- ALT KONTROL PANELİ / TAB BAR -->
+    <footer class="glass-premium px-6 py-4 rounded-2xl w-full flex justify-around items-center gap-2">
+      <button onclick="switchTab('tabFocus')" id="navFocusBtn" class="flex flex-col items-center gap-1.5 text-brand-400 transition-all font-semibold select-none cursor-pointer">
+        <i class="fa-solid fa-circle-play text-xl"></i>
+        <span class="text-[10px]">Odaklan</span>
+      </button>
+      <button onclick="switchTab('tabStats')" id="navStatsBtn" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-white transition-all font-semibold select-none cursor-pointer">
+        <i class="fa-solid fa-chart-line text-xl"></i>
+        <span class="text-[10px]">Analiz</span>
+      </button>
+      <button onclick="switchTab('tabCalendar')" id="navCalendarBtn" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-white transition-all font-semibold select-none cursor-pointer">
+        <i class="fa-solid fa-calendar-alt text-xl"></i>
+        <span class="text-[10px]">Günlük</span>
+      </button>
+      <button onclick="switchTab('tabSettings')" id="navSettingsBtn" class="flex flex-col items-center gap-1.5 text-slate-400 hover:text-white transition-all font-semibold select-none cursor-pointer">
+        <i class="fa-solid fa-cog text-xl"></i>
+        <span class="text-[10px]">Ayarlar</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- SİSTEM BİLGİSİ - FOOTER -->
+  <footer class="w-full text-center py-4 text-[10px] text-slate-500/60 font-medium">
+    &copy; 2026 PomoAgent. Tüm Hakları Saklıdır. Pro-Level Productivity Suite.
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    // ==========================================
+    // 1. GLOBAL DURUM & DEĞİŞKENLER
+    // ==========================================
+    let timerState = {
+      currentTime: 1500, // Saniye cinsinden (25 dk default)
+      maxTime: 1500,
+      isRunning: false,
+      isPaused: false,
+      currentType: 'work', // 'work', 'short', 'long'
+      currentRound: 1,
+      targetRounds: 4,
+      deepFocus: false,
+      
+      // Süre Tanımları (Varsayılanlar)
+      durations: {
+        work: 25 * 60,
+        short: 5 * 60,
+        long: 15 * 60
+      }
+    };
+
+    let userState = {
+      isLoggedIn: false,
+      displayName: 'Ajan_Focus',
+      email: '',
+      points: 0,
+      streak: 1,
+      completedRounds: 0,
+      stats: {
+        workHistory: [120, 180, 45, 90, 150, 60, 240], // Son 7 günün dakikaları
+        totalSessions: 18,
+        totalHours: 7.5
+      },
+      avatarUrl: ''
+    };
+
+    // Odak Sesleri Yapısı
+    const soundTracks = [
+      { id: 'rain', name: 'Yağmur', emoji: '🌧', freq: 300, noiseType: 'pink' },
+      { id: 'waves', name: 'Okyanus', emoji: '🌊', freq: 120, noiseType: 'brown' },
+      { id: 'cafe', name: 'Kafe', emoji: '☕', freq: 440, noiseType: 'white' },
+      { id: 'fire', name: 'Ateş', emoji: '🔥', freq: 150, noiseType: 'pink' }
+    ];
+
+    // Aktif Ses Sentezleyiciler ve Seviyeleri
+    let soundStates = {
+      rain: { active: false, volume: 50, osc: null, gain: null },
+      waves: { active: false, volume: 50, osc: null, gain: null },
+      cafe: { active: false, volume: 50, osc: null, gain: null },
+      fire: { active: false, volume: 50, osc: null, gain: null }
+    };
+
+    let audioCtx = null;
+    let mainGain = null;
+    let timerInterval = null;
+
+    // Odaklanma Modları Verisi
+    const focusModes = [
+      { id: 'normal', name: 'Standart', icon: 'fa-cube', color: '#ff3b30', desc: 'Klasik 25 + 5 modeli.' },
+      { id: 'coding', name: 'Coding', icon: 'fa-code', color: '#3b82f6', desc: '45 + 10 yazılım maratonu.' },
+      { id: 'meditation', name: 'Meditasyon', icon: 'fa-spa', color: '#10b981', desc: '10 + 2 derin nefes alma.' },
+      { id: 'reading', name: 'Okuma', icon: 'fa-book-open', color: '#a855f7', desc: '30 + 5 kesintisiz kitap okuma.' }
+    ];
+    let selectedModeId = 'normal';
+
+    const motivQuoteList = [
+      "\"Odaklanma, diğer her şeye hayır diyebilme yeteneğidir.\"",
+      "\"Adım adım gitmek, hedefinize en hızlı ulaşma yoludur.\"",
+      "\"Bugünkü sessiz gayretin, yarınki zaferin mimarıdır.\"",
+      "\"Derin çalışma, modern dünyada süper kahramanlıktır.\"",
+      "\"Zamanı kontrol edemezsin, sadece odaklandığın şeyi seçebilirsin.\""
+    ];
+
+    // ==========================================
+    // 2. BAŞLANGIÇ ÇALIŞMASI (ON LOAD)
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Splash Screen Kapatılması
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 800);
+      }, 1500);
+
+      // Verileri Yerel Depodan Oku
+      loadSavedData();
+      
+      // Başlangıç Kurulumları
+      renderModes();
+      renderAmbientMixer();
+      updateDashboardData();
+      generateCalendarDays();
+      renderAchievements();
+      rotateQuote();
+
+      // UI ekran durumunu belirle
+      if (userState.isLoggedIn) {
+        showMainLayout();
+      } else {
+        showAuthScreen();
+      }
+    });
+
+    // ==========================================
+    // 3. PERSISTENCE (LOCAL STORAGE)
+    // ==========================================
+    function loadSavedData() {
+      const localUser = localStorage.getItem('pomoagent_user_v2');
+      if (localUser) {
+        try {
+          userState = JSON.parse(localUser);
+        } catch(e) {
+          console.error("Veri yukleme hatası", e);
+        }
+      }
+      
+      const localTimer = localStorage.getItem('pomoagent_timer_v2');
+      if (localTimer) {
+        try {
+          const loadedTimer = JSON.parse(localTimer);
+          timerState.durations = loadedTimer.durations;
+          resetTimerToState();
+        } catch(e) {}
+      }
+    }
+
+    function saveStateToLocal() {
+      localStorage.setItem('pomoagent_user_v2', JSON.stringify(userState));
+      localStorage.setItem('pomoagent_timer_v2', JSON.stringify({
+        durations: timerState.durations
+      }));
+    }
+
+    // ==========================================
+    // 4. AUTHENTICATION & EKRAAN KONTROLLERİ
+    // ==========================================
+    function showAuthScreen() {
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('mainAppLayout').classList.add('hidden');
+    }
+
+    function showMainLayout() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainAppLayout').classList.remove('hidden');
+      
+      // Kullanıcı verilerini güncelle
+      document.getElementById('navUserName').innerText = userState.displayName;
+      document.getElementById('profileDisplayName').value = userState.displayName;
+      document.getElementById('profileDisplayEmail').value = userState.email || 'demo@pomoagent.com';
+      document.getElementById('asideUserCompletedRounds').innerText = `${userState.completedRounds} Pomodoro`;
+      document.getElementById('asideUserCompletedMinutes').innerText = `${userState.completedRounds * 25} dk`;
+      
+      if (userState.avatarUrl) {
+        document.getElementById('headerAvatar').src = userState.avatarUrl;
+        document.getElementById('headerAvatar').classList.remove('hidden');
+        document.getElementById('headerAvatarPlaceholder').classList.add('hidden');
+        
+        document.getElementById('profileAvatarImg').src = userState.avatarUrl;
+        document.getElementById('profileAvatarImg').classList.remove('hidden');
+        document.getElementById('profilePlaceholderIcon').classList.add('hidden');
+      }
+
+      updateDashboardData();
+    }
+
+    function toggleAuthTab(tab) {
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabReg = document.getElementById('tabRegisterBtn');
+      const formLogin = document.getElementById('loginForm');
+      const formReg = document.getElementById('registerForm');
+
+      if (tab === 'login') {
+        tabLogin.className = "flex-1 py-2 rounded-lg font-semibold text-sm transition-all text-white bg-slate-800";
+        tabReg.className = "flex-1 py-2 rounded-lg font-semibold text-sm transition-all text-slate-400 hover:text-white";
+        formLogin.classList.remove('hidden');
+        formReg.classList.add('hidden');
+      } else {
+        tabReg.className = "flex-1 py-2 rounded-lg font-semibold text-sm transition-all text-white bg-slate-800";
+        tabLogin.className = "flex-1 py-2 rounded-lg font-semibold text-sm transition-all text-slate-400 hover:text-white";
+        formReg.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+      }
+    }
+
+    function handleAuthSubmit(event, type) {
+      event.preventDefault();
+      if (type === 'login') {
+        const email = document.getElementById('loginEmail').value;
+        userState.email = email;
+        userState.displayName = email.split('@')[0];
+        userState.isLoggedIn = true;
+      } else {
+        const name = document.getElementById('registerName').value;
+        const email = document.getElementById('registerEmail').value;
+        userState.displayName = name;
+        userState.email = email;
+        userState.isLoggedIn = true;
+      }
+      saveStateToLocal();
+      showMainLayout();
+      showToast("Giriş Yapıldı", "PomoAgent hesabınız başarıyla yüklendi.", "success");
+    }
+
+    function handleGoogleSignIn() {
+      userState.isLoggedIn = true;
+      userState.displayName = "Google Kullanıcısı";
+      userState.email = "google@pomoagent.com";
+      saveStateToLocal();
+      showMainLayout();
+      showToast("Google ile Oturum Açıldı", "Güvenli oturum başarıyla oluşturuldu.", "success");
+    }
+
+    function quickDemoLogin() {
+      userState.isLoggedIn = true;
+      userState.displayName = "Ajan Demir";
+      userState.email = "demo@pomoagent.com";
+      userState.points = 180;
+      userState.streak = 3;
+      userState.completedRounds = 4;
+      saveStateToLocal();
+      showMainLayout();
+      showToast("Demo Modu Aktif", "PomoAgent'ı hemen denemeye hazırsınız.", "info");
+    }
+
+    function handleLogout() {
+      userState.isLoggedIn = false;
+      saveStateToLocal();
+      showAuthScreen();
+      showToast("Oturum Kapatıldı", "Güvenli bir şekilde çıkış yaptınız.", "info");
+    }
+
+    function forgotPassword() {
+      showToast("Şifre Sıfırlama", "Şifre sıfırlama yönergeleri e-posta adresinize gönderildi.", "info");
+    }
+
+    // ==========================================
+    // 5. SEKMELİ GEÇİŞ SİSTEMİ (TAB SWITCHER)
+    // ==========================================
+    function switchTab(targetTab) {
+      // Tüm sekmeleri gizle
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      
+      // Footer buton renklerini sıfırla
+      const btns = {
+        tabFocus: 'navFocusBtn',
+        tabStats: 'navStatsBtn',
+        tabCalendar: 'navCalendarBtn',
+        tabSettings: 'navSettingsBtn',
+        tabProfile: 'navFocusBtn' // Profile gitse de Odak tabının butonu kalır
+      };
+
+      Object.keys(btns).forEach(key => {
+        const btn = document.getElementById(btns[key]);
+        if (btn) {
+          btn.classList.remove('text-brand-400');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      // İlgili sekmeyi göster
+      if (targetTab === 'tabFocus') {
+        document.getElementById('sectionFocus').classList.remove('hidden');
+        document.getElementById('navFocusBtn').classList.add('text-brand-400');
+      } else if (targetTab === 'tabStats') {
+        document.getElementById('sectionStats').classList.remove('hidden');
+        document.getElementById('navStatsBtn').classList.add('text-brand-400');
+        renderStatsChart(); // Grafiği çiz
+      } else if (targetTab === 'tabCalendar') {
+        document.getElementById('sectionCalendar').classList.remove('hidden');
+        document.getElementById('navCalendarBtn').classList.add('text-brand-400');
+      } else if (targetTab === 'tabSettings') {
+        document.getElementById('sectionSettings').classList.remove('hidden');
+        document.getElementById('navSettingsBtn').classList.add('text-brand-400');
+      } else if (targetTab === 'tabProfile') {
+        document.getElementById('sectionProfile').classList.remove('hidden');
+      }
+    }
+
+    // ==========================================
+    // 6. POMODORO TIMER CORE (İŞLEVSEL ALGORİTMA)
+    // ==========================================
+    function resetTimerToState() {
+      const type = timerState.currentType;
+      timerState.currentTime = timerState.durations[type];
+      timerState.maxTime = timerState.durations[type];
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timerState.currentTime / 60);
+      const seconds = timerState.currentTime % 60;
+      
+      const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      document.getElementById('countdownText').innerText = formattedTime;
+      
+      // Sayfa sekme başlığını güncelle
+      document.title = timerState.isRunning ? `(${formattedTime}) PomoAgent` : 'PomoAgent';
+
+      // İlerleme Dairesini Güncelle (Stroke Offset)
+      const circle = document.getElementById('timerProgressCircle');
+      const maxDash = 596.9; // 2 * PI * 95 r
+      const percent = timerState.currentTime / timerState.maxTime;
+      const offset = maxDash * (1 - percent);
+      circle.style.strokeDashoffset = offset;
+
+      // Seans etiketleri ve Raund
+      document.getElementById('roundIndicator').innerText = `RAUND ${timerState.currentRound}/${timerState.targetRounds}`;
+    }
+
+    function toggleTimer() {
+      // Tarayıcı Audio Context başlangıcı (Zorunlu kullanıcı hareketi)
+      initAudio();
+
+      if (timerState.isRunning) {
+        // DURAKLAT
+        clearInterval(timerInterval);
+        timerState.isRunning = false;
+        document.getElementById('btnPlayPauseIcon').className = 'fa-solid fa-play';
+        document.getElementById('btnPlayPauseText').innerText = 'BAŞLAT';
+        showToast("Zamanlayıcı Duraklatıldı", "Geri sayım durdu. Odaklanmaya devam edin!", "info");
+      } else {
+        // BAŞLAT
+        timerState.isRunning = true;
+        document.getElementById('btnPlayPauseIcon').className = 'fa-solid fa-pause';
+        document.getElementById('btnPlayPauseText').innerText = 'DURAKLAT';
+        
+        timerInterval = setInterval(() => {
+          if (timerState.currentTime > 0) {
+            timerState.currentTime--;
+            updateTimerDisplay();
+          } else {
+            handleSessionComplete();
+          }
+        }, 1000);
+        showToast("Odaklanma Başladı", "Zaman tıkır tıkır işliyor. Sessizce çalışın.", "success");
+      }
+    }
+
+    function requestReset() {
+      if (timerState.deepFocus) {
+        showToast("Sıfırlama Engellendi", "Derin Odak modunda seansı sıfırlayamazsınız!", "warning");
+        return;
+      }
+      
+      document.getElementById('resetConfirmModal').classList.remove('hidden');
+      document.getElementById('btnConfirmReset').onclick = () => {
+        executeReset();
+        closeModal('resetConfirmModal');
+      };
+    }
+
+    function executeReset() {
+      clearInterval(timerInterval);
+      timerState.isRunning = false;
+      resetTimerToState();
+      document.getElementById('btnPlayPauseIcon').className = 'fa-solid fa-play';
+      document.getElementById('btnPlayPauseText').innerText = 'BAŞLAT';
+      showToast("Zamanlayıcı Sıfırlandı", "Seans başarıyla baştan başlatıldı.", "info");
+    }
+
+    function handleSessionComplete() {
+      clearInterval(timerInterval);
+      timerState.isRunning = false;
+      document.getElementById('btnPlayPauseIcon').className = 'fa-solid fa-play';
+      document.getElementById('btnPlayPauseText').innerText = 'BAŞLAT';
+
+      // Titreşim Desteği
+      if (document.getElementById('settingVibration').checked && navigator.vibrate) {
+        navigator.vibrate([200, 100, 200]);
+      }
+
+      // Ses çal
+      playAlertBeep();
+
+      if (timerState.currentType === 'work') {
+        // Çalışma bitti, mola zamanı
+        userState.points += 20;
+        userState.completedRounds++;
+        userState.stats.totalSessions++;
+        userState.stats.totalHours = parseFloat((userState.stats.totalHours + 0.4).toFixed(1));
+        
+        // Haftalık istatistiğe ekle (Son günü +25 dakika yap)
+        userState.stats.workHistory[userState.stats.workHistory.length - 1] += 25;
+
+        saveStateToLocal();
+        updateDashboardData();
+        checkAchievements();
+
+        if (timerState.currentRound >= timerState.targetRounds) {
+          // Uzun mola zamanı
+          timerState.currentType = 'long';
+          timerState.currentRound = 1; // Raund sıfırla
+          setTimerStatusLabel('Uzun Mola', 'text-indigo-400', 'bg-indigo-500/10');
+          showNotification("Harika Başarı!", "Hepsini tamamladınız! Şimdi uzun bir mola hak ettiniz.");
+        } else {
+          // Kısa mola zamanı
+          timerState.currentType = 'short';
+          timerState.currentRound++;
+          setTimerStatusLabel('Kısa Mola', 'text-emerald-400', 'bg-emerald-500/10');
+          showNotification("Oturum Bitti!", "Çok iyi odaklandınız, şimdi kısa bir mola zamanı.");
+        }
+      } else {
+        // Mola bitti, çalışma zamanı
+        timerState.currentType = 'work';
+        setTimerStatusLabel('Odaklanma Zamanı', 'text-brand-400', 'bg-brand-500/10');
+        showNotification("Mola Bitti!", "Yeniden şarj oldunuz, odaklanmaya devam edelim!");
+      }
+
+      resetTimerToState();
+      toggleTimer(); // Bir sonraki seansı otomatik başlat
+    }
+
+    function setTimerStatusLabel(text, colorClass, bgClass) {
+      const el = document.getElementById('timerStatusLabel');
+      el.className = `z-10 mb-4 px-4 py-1.5 rounded-full border border-slate-800 text-xs font-semibold tracking-wider uppercase flex items-center gap-1.5 ${colorClass} ${bgClass}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current animate-ping"></span><span>${text}</span>`;
+      
+      // Timer Card Parlama Rengi Değişimi
+      const timerCard = document.getElementById('timerCard');
+      timerCard.className = timerCard.className.replace(/glow-\w+/g, '');
+      if (timerState.currentType === 'work') timerCard.classList.add('glow-orange');
+      else if (timerState.currentType === 'short') timerCard.classList.add('glow-green');
+      else timerCard.classList.add('glow-blue');
+    }
+
+    // ==========================================
+    // 7. ODAK MODLARI SEÇİCİ
+    // ==========================================
+    function renderModes() {
+      const container = document.getElementById('modesGrid');
+      container.innerHTML = '';
+      
+      focusModes.forEach(mode => {
+        const isActive = mode.id === selectedModeId;
+        const activeStyles = isActive 
+          ? `border-brand-500/50 bg-brand-500/10 text-white` 
+          : `border-slate-800/80 hover:border-slate-700 bg-slate-900/40 text-slate-400`;
+        
+        container.innerHTML += `
+          <button onclick="selectFocusMode('${mode.id}')" class="p-4 rounded-2xl border text-left flex flex-col justify-between h-28 transition-all duration-300 btn-bounce ${activeStyles}">
+            <div class="flex justify-between items-center w-full">
+              <span class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center"><i class="fa-solid ${mode.icon}" style="color: ${mode.color}"></i></span>
+              ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-brand-500 shadow-lg"></span>' : ''}
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white">${mode.name}</h4>
+              <p class="text-[9px] text-slate-400 mt-1 line-clamp-2">${mode.desc}</p>
+            </div>
+          </button>
+        `;
+      });
+    }
+
+    function selectFocusMode(modeId) {
+      if (timerState.isRunning) {
+        showToast("Oturum Aktif", "Çalışırken mod değiştiremezsiniz. Önce duraklatın.", "warning");
+        return;
+      }
+      selectedModeId = modeId;
+      
+      // Süreleri modlara göre otomatik güncelle
+      if (modeId === 'normal') {
+        timerState.durations.work = 25 * 60;
+        timerState.durations.short = 5 * 60;
+        timerState.durations.long = 15 * 60;
+      } else if (modeId === 'coding') {
+        timerState.durations.work = 45 * 60;
+        timerState.durations.short = 10 * 60;
+        timerState.durations.long = 20 * 60;
+      } else if (modeId === 'meditation') {
+        timerState.durations.work = 10 * 60;
+        timerState.durations.short = 2 * 60;
+        timerState.durations.long = 10 * 60;
+      } else if (modeId === 'reading') {
+        timerState.durations.work = 30 * 60;
+        timerState.durations.short = 5 * 60;
+        timerState.durations.long = 15 * 60;
+      }
+
+      resetTimerToState();
+      renderModes();
+      showToast("Odak Modu Değişti", `${modeId.toUpperCase()} başarıyla aktifleştirildi.`, "info");
+    }
+
+    function toggleDeepFocusMode() {
+      const isChecked = document.getElementById('deepFocusToggle').checked;
+      timerState.deepFocus = isChecked;
+      if (isChecked) {
+        showToast("Derin Odaklanma Aktif!", "Bu moddayken seansı sıfırlamak veya mola atlamak imkansızdır.", "warning");
+      }
+    }
+
+    // ==========================================
+    // 8. ODAK SESLERİ MİKSERİ (SYNTHESIZED AMBIENCE)
+    // ==========================================
+    function renderAmbientMixer() {
+      const grid = document.getElementById('ambientMixerGrid');
+      grid.innerHTML = '';
+      
+      soundTracks.forEach(track => {
+        const state = soundStates[track.id];
+        const isActive = state.active;
+        const borderClass = isActive ? 'border-brand-500/50 bg-brand-500/5' : 'border-slate-800/80 hover:border-slate-700 bg-slate-900/30';
+        
+        grid.innerHTML += `
+          <div class="p-4 rounded-2xl border flex flex-col gap-3 transition-all ${borderClass}">
+            <div class="flex justify-between items-center">
+              <div class="flex items-center space-x-2">
+                <span class="text-lg">${track.emoji}</span>
+                <span class="text-xs font-bold text-white">${track.name}</span>
+              </div>
+              <button onclick="toggleSound('${track.id}')" class="w-7 h-7 rounded-lg ${isActive ? 'bg-brand-500 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'} flex items-center justify-center transition btn-bounce">
+                <i class="fa-solid ${isActive ? 'fa-volume-high' : 'fa-play'} text-[10px]"></i>
+              </button>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-slate-500 mb-1">
+                <span>Ses Seviyesi</span>
+                <span>${state.volume}%</span>
+              </div>
+              <input type="range" min="0" max="100" value="${state.volume}" oninput="setSoundVolume('${track.id}', this.value)" class="w-full accent-brand-500 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Web Audio Sentezleyiciler
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      mainGain = audioCtx.createGain();
+      mainGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      mainGain.connect(audioCtx.destination);
+    }
+
+    function toggleSound(trackId) {
+      initAudio();
+      const state = soundStates[trackId];
+      state.active = !state.active;
+      
+      if (state.active) {
+        startSymphony(trackId);
+      } else {
+        stopSymphony(trackId);
+      }
+      
+      renderAmbientMixer();
+    }
+
+    function setSoundVolume(trackId, value) {
+      soundStates[trackId].volume = value;
+      if (soundStates[trackId].active && soundStates[trackId].gain) {
+        soundStates[trackId].gain.gain.setValueAtTime((value / 100) * 0.5, audioCtx.currentTime);
+      }
+      renderAmbientMixer();
+    }
+
+    function startSymphony(trackId) {
+      if (!audioCtx) return;
+      const track = soundTracks.find(t => t.id === trackId);
+      const state = soundStates[trackId];
+      
+      // Frekans sentezleyici & White Noise simulasyonu oluşturma
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        if (track.noiseType === 'pink') {
+          // Pink noise filter approximation
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+        } else if (track.noiseType === 'brown') {
+          // Brown noise filter
+          output[i] = (lastOut + (0.02 * white)) / 1.01;
+          lastOut = output[i];
+        } else {
+          output[i] = white;
+        }
+      }
+
+      const noiseNode = audioCtx.createBufferSource();
+      noiseNode.buffer = noiseBuffer;
+      noiseNode.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(track.freq, audioCtx.currentTime);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime((state.volume / 100) * 0.5, audioCtx.currentTime);
+
+      noiseNode.connect(filter);
+      filter.connect(gain);
+      gain.connect(mainGain);
+
+      noiseNode.start();
+
+      state.osc = noiseNode;
+      state.gain = gain;
+    }
+
+    function stopSymphony(trackId) {
+      const state = soundStates[trackId];
+      if (state.osc) {
+        try {
+          state.osc.stop();
+        } catch(e){}
+        state.osc = null;
+      }
+    }
+
+    function muteAllAmbient() {
+      Object.keys(soundStates).forEach(key => {
+        if (soundStates[key].active) {
+          stopSymphony(key);
+          soundStates[key].active = false;
+        }
+      });
+      renderAmbientMixer();
+      showToast("Tüm Ambiyanslar Susturuldu", "", "info");
+    }
+
+    function playAlertBeep() {
+      initAudio();
+      if (!audioCtx) return;
+      
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime); // Ding dong frekansı
+      osc.frequency.setValueAtTime(660, audioCtx.currentTime + 0.15);
+      
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+      
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.5);
+    }
+
+    // ==========================================
+    // 9. HAFTALIK İSTATİSTİKLER (SVG PREMIUM GRAFİK)
+    // ==========================================
+    function renderStatsChart() {
+      const container = document.getElementById('chartBarsContainer');
+      container.innerHTML = '';
+      
+      const maxVal = Math.max(...userState.stats.workHistory, 60); // Min tavan 60 dk
+      
+      userState.stats.workHistory.forEach((val) => {
+        const heightPercent = (val / maxVal) * 80; // Grafik maksimum yüksekliği %80
+        
+        container.innerHTML += `
+          <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+            <div class="relative w-full flex flex-col items-center">
+              <!-- Tooltip -->
+              <span class="absolute -top-10 scale-0 group-hover:scale-100 bg-slate-900 border border-slate-800 text-[10px] font-bold text-white px-2 py-1 rounded-md transition-all duration-200 z-10 pointer-events-none">
+                ${val} dk
+              </span>
+              <!-- Bar -->
+              <div class="w-7 sm:w-10 bg-gradient-to-t from-brand-600 to-rose-400 rounded-lg group-hover:opacity-80 transition-all duration-500 shadow-md shadow-brand-500/10" style="height: ${heightPercent}%;"></div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // ==========================================
+    // 10. ODAK TAKVİMİ
+    // ==========================================
+    function generateCalendarDays() {
+      const grid = document.getElementById('calendarDaysGrid');
+      grid.innerHTML = '';
+      
+      // Sabit Temmuz 2026 takvimi üretimi (31 gün, çarşambadan başlıyor)
+      const totalDays = 31;
+      const startOffset = 2; // Çarşambadan başlaması için 2 boşluk
+      
+      // Boşluklar
+      for (let i = 0; i < startOffset; i++) {
+        grid.innerHTML += `<div class="p-2"></div>`;
+      }
+
+      // Günler
+      for (let day = 1; day <= totalDays; day++) {
+        const isCompletedDay = day === 2 || day === 5 || day === 12; // Örnek tamamlanan günler
+        const isToday = day === 2; // Bugün
+        
+        let dayClass = "p-2 rounded-lg text-xs font-semibold flex items-center justify-center text-slate-400 hover:bg-slate-800/50 cursor-pointer transition-all";
+        
+        if (isCompletedDay) {
+          dayClass += " bg-emerald-500/10 border border-emerald-500/30 text-emerald-400";
+        }
+        if (isToday) {
+          dayClass += " ring-2 ring-brand-500 ring-offset-2 ring-offset-darkbg";
+        }
+
+        grid.innerHTML += `
+          <div class="${dayClass}">
+            ${day}
+          </div>
+        `;
+      }
+    }
+
+    // ==========================================
+    // 11. BAŞARI ROZETLERİ SİSTEMİ
+    // ==========================================
+    const badges = [
+      { id: 'first', name: 'İlk Adım', req: 1, desc: '1 Pomodoro Tamamla', icon: 'fa-baby-carriage', color: 'text-sky-400' },
+      { id: 'bronze', name: 'Demir İrade', req: 4, desc: '4 Pomodoro Tamamla', icon: 'fa-shield-halved', color: 'text-amber-600' },
+      { id: 'silver', name: 'Zaman Muhafızı', req: 10, desc: '10 Pomodoro Tamamla', icon: 'fa-shield', color: 'text-slate-300' },
+      { id: 'gold', name: 'Kusursuz Ajan', req: 25, desc: '25 Pomodoro Tamamla', icon: 'fa-crown', color: 'text-yellow-400' }
+    ];
+
+    function renderAchievements() {
+      const container = document.getElementById('achievementsList');
+      container.innerHTML = '';
+
+      badges.forEach(badge => {
+        const isUnlocked = userState.completedRounds >= badge.req;
+        const opacity = isUnlocked ? 'opacity-100' : 'opacity-40';
+        
+        container.innerHTML += `
+          <div class="flex items-center gap-4 p-3 rounded-2xl bg-slate-900/40 border border-slate-800 ${opacity} transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-xl shadow-inner">
+              <i class="fa-solid ${badge.icon} ${badge.color}"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                <span>${badge.name}</span>
+                ${isUnlocked ? '<span class="text-[9px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">Açıldı</span>' : ''}
+              </h4>
+              <p class="text-[10px] text-slate-400 mt-0.5">${badge.desc}</p>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function checkAchievements() {
+      badges.forEach(badge => {
+        if (userState.completedRounds === badge.req) {
+          // Tam o sınırda kazanıldıysa ödül ekranı / toast
+          showToast(`🏆 BAŞARI KAZANILDI!`, `"${badge.name}" rozetini açtınız.`, "success");
+        }
+      });
+      renderAchievements();
+    }
+
+    // ==========================================
+    // 12. PROFİL YÖNETİMİ
+    // ==========================================
+    function uploadProfileImage(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          userState.avatarUrl = e.target.result;
+          saveStateToLocal();
+          showMainLayout();
+          showToast("Profil Resmi Güncellendi", "", "success");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function updateProfileName() {
+      const newName = document.getElementById('profileDisplayName').value;
+      if (newName.trim() !== '') {
+        userState.displayName = newName;
+        saveStateToLocal();
+        showMainLayout();
+        showToast("Profil Güncellendi", "Yeni kullanıcı adınız kaydedildi.", "success");
+      }
+    }
+
+    // ==========================================
+    // 13. SİSTEM AYARLARI
+    // ==========================================
+    function setTheme(theme) {
+      const html = document.documentElement;
+      const btns = document.querySelectorAll('.theme-btn');
+      
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        btns[0].className = "theme-btn px-4 py-2 rounded-lg text-xs font-bold text-white bg-brand-500 transition-all";
+        btns[1].className = "theme-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-400 transition-all";
+      } else {
+        html.classList.remove('dark');
+        btns[1].className = "theme-btn px-4 py-2 rounded-lg text-xs font-bold text-white bg-brand-500 transition-all";
+        btns[0].className = "theme-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-400 transition-all";
+      }
+    }
+
+    function changeAccent(colorHex, name) {
+      tailwind.config.theme.extend.colors.brand[500] = colorHex;
+      showToast("Vurgu Rengi Değişti", `${name.toUpperCase()} rengi uygulandı.`, "info");
+    }
+
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        showToast("Desteklenmiyor", "Tarayıcınız bildirimleri desteklemiyor.", "warning");
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          showToast("İzin Verildi", "Mola ve çalışma bildirimleri anlık gösterilecek.", "success");
+        }
+      });
+    }
+
+    function showNotification(title, message) {
+      if (Notification.permission === "granted") {
+        new Notification(title, {
+          body: message,
+          icon: '/favicon.ico'
+        });
+      }
+    }
+
+    function dangerResetAllData() {
+      localStorage.removeItem('pomoagent_user_v2');
+      localStorage.removeItem('pomoagent_timer_v2');
+      location.reload();
+    }
+
+    // ==========================================
+    // 14. CUSTOM MODAL VE YEREL UTILITYLER
+    // ==========================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function saveCustomTimes() {
+      const workMin = parseInt(document.getElementById('inputWork').value);
+      const shortMin = parseInt(document.getElementById('inputShort').value);
+      const longMin = parseInt(document.getElementById('inputLong').value);
+      const rounds = parseInt(document.getElementById('inputRounds').value);
+
+      if (workMin > 0 && shortMin > 0 && longMin > 0 && rounds > 0) {
+        timerState.durations.work = workMin * 60;
+        timerState.durations.short = shortMin * 60;
+        timerState.durations.long = longMin * 60;
+        timerState.targetRounds = rounds;
+
+        resetTimerToState();
+        closeModal('customTimerModal');
+        saveStateToLocal();
+        showToast("Ayarlar Kaydedildi", "Seans süreleri güncellendi.", "success");
+      }
+    }
+
+    function updateDashboardData() {
+      // Gösterge paneli ve istatistikleri eşle
+      document.getElementById('targetStatusText').innerText = `${userState.completedRounds}/${timerState.targetRounds}`;
+      document.getElementById('userPointsText').innerText = `${userState.points} Puan`;
+      
+      // Analitik paneli
+      document.getElementById('statsTotalHours').innerText = `${userState.stats.totalHours}s`;
+      document.getElementById('statsCompletedPomodoros').innerText = userState.completedRounds;
+      document.getElementById('statsStreak').innerText = `${userState.streak} Gün`;
+      
+      // Seviye İlerleme Çubuğu hesabı (Her 10 Pomodoro bir seviye)
+      const currentLevel = Math.floor(userState.completedRounds / 10) + 1;
+      const currentLevelRounds = userState.completedRounds % 10;
+      const levelProgressPercent = currentLevelRounds * 10;
+      
+      document.getElementById('levelProgressPercentage').innerText = `Seviye ${currentLevel} - ${levelProgressPercent}%`;
+      document.getElementById('levelProgressBar').style.width = `${levelProgressPercent}%`;
+    }
+
+    function showToast(title, text, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const toast = document.createElement('div');
+      
+      let typeClasses = 'bg-slate-900/95 border-l-4 border-brand-500';
+      if (type === 'success') typeClasses = 'bg-slate-900/95 border-l-4 border-emerald-500';
+      if (type === 'warning') typeClasses = 'bg-slate-900/95 border-l-4 border-yellow-500';
+
+      toast.className = `glass-premium ${typeClasses} p-4 rounded-xl flex flex-col gap-1 shadow-2xl transition-all duration-300 transform translate-x-10 opacity-0 pointer-events-auto`;
+      toast.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-white">${title}</span>
+        </div>
+        <p class="text-[11px] text-slate-400">${text}</p>
+      `;
+
+      box.appendChild(toast);
+      
+      // Animasyon girişi
+      setTimeout(() => {
+        toast.classList.remove('translate-x-10', 'opacity-0');
+      }, 50);
+
+      // Otomatik silme
+      setTimeout(() => {
+        toast.classList.add('translate-x-10', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function rotateQuote() {
+      const el = document.getElementById('motivationalQuote');
+      let idx = 0;
+      setInterval(() => {
+        idx = (idx + 1) % motivQuoteList.length;
+        el.style.opacity = 0;
+        setTimeout(() => {
+          el.innerText = motivQuoteList[idx];
+          el.style.opacity = 1;
+        }, 300);
+      }, 10000);
+    }
+  </script>
+</body>
+</html>
